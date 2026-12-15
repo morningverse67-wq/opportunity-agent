@@ -1,5 +1,5 @@
 """이벤트를 차례로 재생: 관문 → (필요하면) Deep Agents → 묶음 · 기록. --check면 expected.json과 견줌."""
-import json, shutil, sys
+import json, os, shutil, sys
 from datetime import date
 from pathlib import Path
 from .gate import gate, key
@@ -91,6 +91,19 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         exp = json.loads((ROOT / "expected.json").read_text(encoding="utf-8"))
         ok = sum(res.get(k) == v for k, v in exp.items())
+        out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else ROOT / "out"
+        rows = []
         for k, v in exp.items():
-            if res.get(k) != v: print(f"  틀림 {k}: 기대 {v} · 실제 {res.get(k)}")
-        print(f"일치 {ok}/{len(exp)}"); sys.exit(0 if ok >= len(exp) - 2 else 1)
+            if res.get(k) != v:
+                print(f"  틀림 {k}: 기대 {v} · 실제 {res.get(k)}")
+                why = json.loads((out / "trace" / f"{k}.json").read_text(encoding="utf-8"))["final"]["reason"]
+                rows.append(f"| {k} | {v} | {res.get(k)} | {why} | trace/{k}.json |")
+        # 제출할 실행 기록 5건: 판정 갈래마다 첫 건(speak · silent · correct · hold · act)
+        pick = [next((k for k in sorted(res) if res[k] == t), None) for t in ("speak", "silent", "correct", "hold", "act")]
+        (out / "report.md").write_text(
+            f"# 재생 결과 — 모델 {os.environ.get('OPP_MODEL', 'fake')}\n\n일치 {ok}/{len(exp)}\n\n"
+            "## 틀린 판단\n\n| 이벤트 | 기대 | 실제 | 에이전트가 적은 까닭 | 기록 |\n|---|---|---|---|---|\n"
+            + ("\n".join(rows) or "| — | — | — | 없음 | — |")
+            + "\n\n## 제출할 실행 기록 5건(판정 갈래마다 하나)\n\n"
+            + "\n".join(f"- trace/{k}.json ({res[k]})" for k in pick if k) + "\n", encoding="utf-8")
+        print(f"일치 {ok}/{len(exp)} → {out / 'report.md'}"); sys.exit(0 if ok >= len(exp) - 2 else 1)
