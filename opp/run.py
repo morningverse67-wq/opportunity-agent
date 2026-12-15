@@ -101,12 +101,11 @@ if __name__ == "__main__":
                 print(f"  틀림 {k}: 기대 {v} · 실제 {res.get(k)}")
                 why = json.loads((out / "trace" / f"{k}.json").read_text(encoding="utf-8"))["final"]["reason"]
                 rows.append(f"| {k} | {v} | {res.get(k)} | {why} | trace/{k}.json |")
-        # 제출할 실행 기록 5건: 판정 갈래마다 첫 건(speak · silent · correct · hold · act)
-        pick = [next((k for k in sorted(res) if res[k] == t), None) for t in ("speak", "silent", "correct", "hold", "act")]
+        pick = ["01", "02", "03", "06", "09", "11", "15"]  # 설명서 6절 표와 같은 일곱 건(말함 · 침묵 셋 · 정정 · 보류 · 행동)
         (out / "report.md").write_text(
             f"# 재생 결과 — 모델 {os.environ.get('OPP_MODEL', 'fake')}\n\n일치 {ok}/{len(exp)}\n\n"
             "## 틀린 판단\n\n| 이벤트 | 기대 | 실제 | 에이전트가 적은 까닭 | 기록 |\n|---|---|---|---|---|\n"
             + ("\n".join(rows) or "| — | — | — | 없음 | — |")
-            + "\n\n## 제출할 실행 기록 5건(판정 갈래마다 하나)\n\n"
+            + "\n\n## 제출할 실행 기록(설명서 6절)\n\n"
             + "\n".join(f"- trace/{k}.json ({res[k]})" for k in pick if k) + "\n", encoding="utf-8")
         print(f"일치 {ok}/{len(exp)} → {out / 'report.md'}"); sys.exit(0 if ok >= len(exp) - 2 else 1)
