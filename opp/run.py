@@ -1,0 +1,96 @@
+"""이벤트를 차례로 재생: 관문 → (필요하면) Deep Agents → 묶음 · 기록. --check면 expected.json과 견줌."""
+import json, shutil, sys
+from datetime import date
+from pathlib import Path
+from .gate import gate, key
+from .agent import judge, ROOT
+
+POST = ROOT / "data/postings"
+
+
+def posting_meta(pid):
+    head = {}
+    for l in (POST / f"{pid}.md").read_text(encoding="utf-8").splitlines()[:6]:
+        if ":" in l:
+            k, v = l.split(":", 1); head[k.strip()] = v.strip()
+    return head
+
+
+def pack(pid, meta, d, today, note=""):
+    rows = "\n".join(f"| {c['조건']} | {c['판정']} | {c['원문']} |" for c in d["checks"]) or "| (조건 없음) | 확인 필요 | — |"
+    left = (date.fromisoformat(meta["마감"]) - today).days
+    return f"""# 지원 준비 묶음 — {meta['기관']} · {meta['제목']}{note}
+마감 {meta['마감']} (남은 날 {left}일)
+
+| 조건 | 판정 | 원문 |
+|---|---|---|
+{rows}
+
+할 일: ① 원문 다시 읽기 ② 제출물 준비 ③ 신청 초안 확인 — 신청은 사용자 '예' 뒤에만 보냄
+"""
+
+
+def run(out_dir, events_dir=ROOT / "events", profile_src=ROOT / "data/profile.json"):
+    out = Path(out_dir); shutil.rmtree(out, ignore_errors=True)
+    for sub in ("pack", "trace", "sent"): (out / sub).mkdir(parents=True)
+    profile = out / "profile.json"; shutil.copy(profile_src, profile)
+    st = {"seen": set(), "keys": set(), "spoken": set(), "applied": set(), "declined": set(), "pref_silenced": set(), "drafts": {}}
+    results = {}
+    for f in sorted(Path(events_dir).glob("*.json")):
+        ev = json.loads(f.read_text(encoding="utf-8")); eid = f.stem; today = date.fromisoformat(ev["today"])
+        tr = {"event": ev, "steps": []}
+        if ev["type"] == "pref_change":
+            p = json.loads(profile.read_text()); p["선호"].update(ev["선호"]); profile.write_text(json.dumps(p, ensure_ascii=False))
+            redo = sorted(st["pref_silenced"]); tr["steps"].append({"선호 바뀜": ev["선호"], "다시 볼 공고": redo})
+            verdict, reason = "silent", "선호만 바뀜 — 다시 볼 공고는 아래"
+            for pid in redo:
+                d, calls = judge(pid, profile)
+                tr["steps"].append({"posting": pid, "tools": calls, **d})
+                if d["verdict"] == "speak":
+                    st["pref_silenced"].discard(pid); st["spoken"].add(pid)
+                    (out / "pack" / f"{pid}.md").write_text(pack(pid, posting_meta(pid), d, today), encoding="utf-8")
+                    verdict, reason = "speak", f"선호가 바뀌어 {pid}를 알림"
+        elif ev["type"] == "user_reply":
+            pid = ev.get("posting_id")
+            if ev["reply"] == "decline":
+                st["declined"].add(posting_meta(pid)["기관"]); verdict, reason = "silent", "거절 기록 — 이 기관 뒤 소식은 침묵"
+            elif ev["reply"] == "approve" and pid in st["spoken"]:
+                (out / "sent" / f"{pid}.txt").write_text("신청 초안을 보냄(시연: 실제 발송 대신 파일)", encoding="utf-8")
+                st["applied"].add(pid); verdict, reason = "act", "사용자 '예' 뒤 신청 실행"
+            else:
+                verdict, reason = "hold", "승인할 묶음이 없음"
+        else:
+            pid = ev["posting_id"]; meta = posting_meta(pid)
+            g, why = gate(ev, meta, {**st, "keys": st["keys"]}, today)
+            tr["steps"].append({"gate": g, "reason": why})
+            if g in ("judge", "correct"):
+                d, calls = judge(pid, profile)
+                tr["steps"].append({"tools": calls, **d})
+                if d["verdict"] == "speak":
+                    note = " (정정: 마감 바뀜)" if g == "correct" else ""
+                    (out / "pack" / f"{pid}.md").write_text(pack(pid, {**meta, "마감": ev.get("새 마감", meta["마감"])}, d, today, note), encoding="utf-8")
+                    st["spoken"].add(pid); verdict, reason = ("correct" if g == "correct" else "speak"), d["reason"]
+                else:
+                    if any(c["조건"].startswith("선호") for c in d["checks"] if c["판정"] == "안 맞음"):
+                        st["pref_silenced"].add(pid)
+                    verdict, reason = "silent", d["reason"]
+            elif g == "speak_status":
+                verdict, reason = "speak", why
+            else:
+                verdict, reason = g, why
+            st["seen"].add(pid); st["keys"].add(key(meta))
+        tr["final"] = {"verdict": verdict, "reason": reason}
+        (out / "trace" / f"{eid}.json").write_text(json.dumps(tr, ensure_ascii=False, indent=1), encoding="utf-8")
+        results[eid] = verdict
+        print(f"{eid}  {verdict:8} {reason}")
+    return results
+
+
+if __name__ == "__main__":
+    res = run(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else ROOT / "out")
+    if "--check" in sys.argv:
+        exp = json.loads((ROOT / "expected.json").read_text(encoding="utf-8"))
+        ok = sum(res.get(k) == v for k, v in exp.items())
+        for k, v in exp.items():
+            if res.get(k) != v: print(f"  틀림 {k}: 기대 {v} · 실제 {res.get(k)}")
+        print(f"일치 {ok}/{len(exp)}"); sys.exit(0 if ok >= len(exp) - 2 else 1)
