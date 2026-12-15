@@ -32,3 +32,19 @@ def test_rule_model_silences_on_any_mismatch():
     post = '```조건\n{"졸업_이후": "2025-02", "미취업": true}\n```'
     prof = json.dumps({"졸업": "2024-02", "경력년": 2, "미취업": True, "선호": {"전일제_괜찮음": False, "유료_괜찮음": False}})
     assert rule_decide(post, prof)["verdict"] == "silent"
+
+
+def test_status_change_only_for_applied():
+    assert gate({"type": "status_change", "posting_id": "x"}, M, S(), T)[0] == "silent"
+    assert gate({"type": "status_change", "posting_id": "x"}, M, S(applied={"x"}), T)[0] == "speak_status"
+
+
+def test_seen_is_silent_before_dup_check():
+    g, why = gate({"type": "new_posting", "posting_id": "x"}, M, S(seen={"x"}), T)
+    assert (g, why) == ("silent", "이미 본 글")
+
+
+def test_no_condition_posting_speaks_with_empty_checks():
+    prof = json.dumps({"졸업": "2024-02", "경력년": 2, "미취업": True, "선호": {"전일제_괜찮음": False, "유료_괜찮음": False}})
+    d = rule_decide("조건 없음", prof)
+    assert d["verdict"] == "speak" and d["checks"] == []
