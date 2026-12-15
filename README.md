@@ -7,8 +7,9 @@
 ```bash
 python3 -m venv .venv && .venv/bin/pip install deepagents langchain pytest
 .venv/bin/python -m pytest -q tests          # 키 없이: 관문 · 판정 규칙 시험
-.venv/bin/python -m opp.run --check          # 키 없이: 가짜 모델로 이벤트 20건 재생, expected.json과 견줌
-OPP_MODEL=google_genai:gemini-2.5-flash .venv/bin/python -m opp.run --check   # 키가 있어야: 실제 모델로 같은 20건
+OPP_MODEL=fake .venv/bin/python -m opp.run --check   # 키 없이: 가짜 모델로 이벤트 20건 재생, expected.json과 견줌
+.venv/bin/pip install langchain-google-genai && cp .env.example .env   # 키가 있어야: .env에 GOOGLE_API_KEY 적기
+.venv/bin/python -m opp.run --check --out out-real  # 실제 모델로 같은 20건 → out-real/report.md(틀린 판단 · 실행 기록 5건)
 ```
 
 | 갈래 | 무엇이 도나 | 필요한 것 |

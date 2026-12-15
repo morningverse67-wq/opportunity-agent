@@ -25,7 +25,8 @@ def build(profile_path):
         return Path(profile_path).read_text(encoding="utf-8")
 
     def decide(verdict: str, checks: list[dict], reason: str) -> str:
-        """판정을 기록한다. verdict는 speak 또는 silent. checks는 [{조건, 판정, 원문}]."""
+        """판정을 기록한다. verdict는 speak 또는 silent.
+        checks의 항목마다 키는 정확히 셋: "조건"(이름), "판정"("맞음" | "안 맞음" | "확인 필요"), "원문"(공고 문장 그대로)."""
         out.update(verdict=verdict, checks=checks, reason=reason)
         return "기록함"
 

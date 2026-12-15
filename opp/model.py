@@ -1,5 +1,13 @@
-"""모델은 여기 한 곳에서만 고른다. OPP_MODEL=fake(기본) | 'google_genai:gemini-2.5-flash' 같은 init_chat_model 문자열."""
+"""모델은 여기 한 곳에서만 고른다. OPP_MODEL=fake(기본) | 'google_genai:gemini-3.5-flash-lite' 같은 init_chat_model 문자열.
+키 · 모델은 저장소 맨 위 .env(KEY=값 줄)에서 읽는다 — 이미 export한 값이 먼저."""
 import json, os, re
+from pathlib import Path
+
+_env = Path(__file__).resolve().parent.parent / ".env"
+if _env.exists():
+    for _l in _env.read_text().splitlines():
+        if "=" in _l and not _l.lstrip().startswith("#"):
+            _k, _v = _l.split("=", 1); os.environ.setdefault(_k.strip(), _v.strip())
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, ToolMessage, HumanMessage
 from langchain_core.outputs import ChatGeneration, ChatResult

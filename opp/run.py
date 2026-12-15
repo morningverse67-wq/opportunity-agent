@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 from .gate import gate, key
 from .agent import judge, ROOT
+from .model import _cond
 
 POST = ROOT / "data/postings"
 
@@ -17,7 +18,7 @@ def posting_meta(pid):
 
 
 def pack(pid, meta, d, today, note=""):
-    rows = "\n".join(f"| {c['조건']} | {c['판정']} | {c['원문']} |" for c in d["checks"]) or "| (조건 없음) | 확인 필요 | — |"
+    rows = "\n".join(f"| {c.get('조건', '—')} | {c.get('판정', '—')} | {c.get('원문', '—')} |" for c in d["checks"]) or "| (조건 없음) | 확인 필요 | — |"
     left = (date.fromisoformat(meta["마감"]) - today).days
     return f"""# 지원 준비 묶음 — {meta['기관']} · {meta['제목']}{note}
 마감 {meta['마감']} (남은 날 {left}일)
@@ -71,7 +72,9 @@ def run(out_dir, events_dir=ROOT / "events", profile_src=ROOT / "data/profile.js
                     (out / "pack" / f"{pid}.md").write_text(pack(pid, {**meta, "마감": ev.get("새 마감", meta["마감"])}, d, today, note), encoding="utf-8")
                     st["spoken"].add(pid); verdict, reason = ("correct" if g == "correct" else "speak"), d["reason"]
                 else:
-                    if any(c["조건"].startswith("선호") for c in d["checks"] if c["판정"] == "안 맞음"):
+                    # 선호로 갈릴 수 있는 공고(전일제 · 유료)는 원문 조건표로 고름 — 모델이 붙인 조건 이름에 기대지 않음
+                    c = _cond((ROOT / "data/postings" / f"{pid}.md").read_text(encoding="utf-8"))
+                    if c.get("전일제") or c.get("비용", 0) > 0:
                         st["pref_silenced"].add(pid)
                     verdict, reason = "silent", d["reason"]
             elif g == "speak_status":
