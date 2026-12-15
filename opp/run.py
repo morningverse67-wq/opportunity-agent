@@ -90,9 +90,11 @@ def run(out_dir, events_dir=ROOT / "events", profile_src=ROOT / "data/profile.js
 
 
 if __name__ == "__main__":
-    res = run(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else ROOT / "out")
+    hold = "--holdout" in sys.argv  # 처음 보는 10건(events-holdout · expected-holdout.json)
+    res = run(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else ROOT / "out",
+              events_dir=ROOT / ("events-holdout" if hold else "events"))
     if "--check" in sys.argv:
-        exp = json.loads((ROOT / "expected.json").read_text(encoding="utf-8"))
+        exp = json.loads((ROOT / ("expected-holdout.json" if hold else "expected.json")).read_text(encoding="utf-8"))
         ok = sum(res.get(k) == v for k, v in exp.items())
         out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else ROOT / "out"
         rows = []
@@ -101,7 +103,7 @@ if __name__ == "__main__":
                 print(f"  틀림 {k}: 기대 {v} · 실제 {res.get(k)}")
                 why = json.loads((out / "trace" / f"{k}.json").read_text(encoding="utf-8"))["final"]["reason"]
                 rows.append(f"| {k} | {v} | {res.get(k)} | {why} | trace/{k}.json |")
-        pick = ["01", "02", "03", "06", "09", "11", "15"]  # 설명서 6절 표와 같은 일곱 건(말함 · 침묵 셋 · 정정 · 보류 · 행동)
+        pick = [] if hold else ["01", "02", "03", "06", "09", "11", "15"]  # 설명서 6절 표와 같은 일곱 건(말함 · 침묵 셋 · 정정 · 보류 · 행동)
         (out / "report.md").write_text(
             f"# 재생 결과 — 모델 {os.environ.get('OPP_MODEL', 'fake')}\n\n일치 {ok}/{len(exp)}\n\n"
             "## 틀린 판단\n\n| 이벤트 | 기대 | 실제 | 에이전트가 적은 까닭 | 기록 |\n|---|---|---|---|---|\n"
