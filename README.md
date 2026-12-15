@@ -20,7 +20,7 @@ OPP_MODEL=google_genai:gemini-2.5-flash .venv/bin/python -m opp.run --check   # 
 
 이벤트(`events/*.json`) → 관문(코드, 말할 까닭이 없으면 모델을 부르지 않음) → Deep Agents(`read_posting` · `read_profile` → `decide`) → 묶음(`out/pack/`) · 기록(`out/trace/`) → 바깥 행동(신청)은 사용자 '예'(`user_reply: approve`) 뒤에만(`out/sent/`).
 
-## 말할 때 · 침묵할 때
+## 말할 때 · 침묵할 때 (초안 — 참가자 확인 뒤 확정)
 1. 조건 하나라도 원문상 '안 맞음'이면 침묵(마감이 가까워도).
 2. 원문에 조건이 없으면 '확인 필요'로 적고 말함.
 3. 같은 공고(기관 · 제목 · 마감 같음)가 다른 곳에 다시 오면 침묵.
