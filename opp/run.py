@@ -1,5 +1,6 @@
 """이벤트를 차례로 재생: 관문 → (필요하면) Deep Agents → 묶음 · 기록. --check면 expected.json과 견줌."""
-import json, os, shutil, sys
+import json, os, shutil, sys, uuid
+import sentry_sdk, sentry_sdk.ai  # SENTRY_DSN이 없으면 아무것도 보내지 않음
 from datetime import date
 from pathlib import Path
 from .gate import gate, key
@@ -37,8 +38,16 @@ def run(out_dir, events_dir=ROOT / "events", profile_src=ROOT / "data/profile.js
     profile = out / "profile.json"; shutil.copy(profile_src, profile)
     st = {"seen": set(), "keys": set(), "spoken": set(), "applied": set(), "declined": set(), "pref_silenced": set(), "drafts": {}}
     results = {}
+    sentry_sdk.ai.set_conversation_id(f"replay-{Path(events_dir).name}-{uuid.uuid4().hex[:8]}")  # 재생 한 번 = 대화 하나
     for f in sorted(Path(events_dir).glob("*.json")):
+        with sentry_sdk.start_span(name=f"기회 비서 · 이벤트 {f.stem}", attributes={"sentry.op": "gen_ai.invoke_agent", "gen_ai.agent.name": "opportunity-agent"}):
+            _one(f, out, profile, st, results)
+    return results
+
+
+def _one(f, out, profile, st, results):
         ev = json.loads(f.read_text(encoding="utf-8")); eid = f.stem; today = date.fromisoformat(ev["today"])
+        sentry_sdk.set_tag("event.type", ev["type"])
         tr = {"event": ev, "steps": []}
         if ev["type"] == "pref_change":
             p = json.loads(profile.read_text()); p["선호"].update(ev["선호"]); profile.write_text(json.dumps(p, ensure_ascii=False))
@@ -66,6 +75,9 @@ def run(out_dir, events_dir=ROOT / "events", profile_src=ROOT / "data/profile.js
             tr["steps"].append({"gate": g, "reason": why})
             if g in ("judge", "correct"):
                 d, calls = judge(pid, profile)
+                broken = [c for c in d["checks"] if not {"조건", "판정", "원문"} <= set(c)]
+                if broken or "decide" not in calls:
+                    sentry_sdk.capture_message(f"깨진 도구 호출: {pid} decide " + ("안 부름" if "decide" not in calls else f"칸 빠짐 {broken[:1]}"), level="warning")
                 tr["steps"].append({"tools": calls, **d})
                 if d["verdict"] == "speak":
                     note = " (정정: 마감 바뀜)" if g == "correct" else ""
@@ -85,11 +97,14 @@ def run(out_dir, events_dir=ROOT / "events", profile_src=ROOT / "data/profile.js
         tr["final"] = {"verdict": verdict, "reason": reason}
         (out / "trace" / f"{eid}.json").write_text(json.dumps(tr, ensure_ascii=False, indent=1), encoding="utf-8")
         results[eid] = verdict
+        sentry_sdk.set_tag("verdict", verdict)
         print(f"{eid}  {verdict:8} {reason}")
-    return results
 
 
 if __name__ == "__main__":
+    if os.environ.get("SENTRY_DSN"):
+        sentry_sdk.init(dsn=os.environ["SENTRY_DSN"], traces_sample_rate=1.0, data_collection={"gen_ai": {"inputs": True, "outputs": True}, "user_info": False},  # 가상 데이터만 — 프롬프트 · 응답까지 트레이스에
+                        environment=os.environ.get("OPP_MODEL", "fake").split(":")[-1])
     hold = "--holdout" in sys.argv  # 처음 보는 10건(events-holdout · expected-holdout.json)
     res = run(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else ROOT / "out",
               events_dir=ROOT / ("events-holdout" if hold else "events"))
