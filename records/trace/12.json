@@ -1,0 +1,33 @@
+{
+ "event": {
+  "type": "new_posting",
+  "today": "2026-12-16",
+  "posting_id": "p10"
+ },
+ "steps": [
+  {
+   "gate": "judge",
+   "reason": "새 글"
+  },
+  {
+   "tools": [
+    "read_posting",
+    "read_profile",
+    "decide"
+   ],
+   "verdict": "silent",
+   "checks": [
+    {
+     "원문": "경력 1년 이하만 지원할 수 있습니다.",
+     "조건": "경력_최대년",
+     "판정": "안 맞음"
+    }
+   ],
+   "reason": "사용자의 경력년은 2년으로 공고의 경력 제한(1년 이하)에 맞지 않습니다."
+  }
+ ],
+ "final": {
+  "verdict": "silent",
+  "reason": "사용자의 경력년은 2년으로 공고의 경력 제한(1년 이하)에 맞지 않습니다."
+ }
+}

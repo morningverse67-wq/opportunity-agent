@@ -1,10 +1,14 @@
 """Deep Agents 판단 — 원문 · 조건표를 읽기 도구로 확인하고 decide 하나로 말함/침묵을 정한다."""
 import json
 from pathlib import Path
-from deepagents import create_deep_agent
+from deepagents import create_deep_agent, HarnessProfile, register_harness_profile
 from .model import get_model
 
 ROOT = Path(__file__).resolve().parent.parent
+# 판정에 쓰지 않는 기본 도구 8개(파일 · 하위 에이전트)는 모델에 보이지 않게 — 매 호출 도구 설명이 줄어듦
+_UNUSED = frozenset({"ls", "read_file", "write_file", "edit_file", "delete", "glob", "grep", "task"})
+for _p in ("google_genai", "fakemodel"):  # ponytail: 쓰는 공급자 둘만, 새 공급자를 쓰면 여기에 더함
+    register_harness_profile(_p, HarnessProfile(excluded_tools=_UNUSED))
 PROMPT = """너는 구직자 한 사람의 기회 비서다. 받은 공고 하나에 대해:
 1) read_posting으로 원문을, read_profile로 사용자 조건표와 선호를 읽는다.
 2) 원문의 자격 조건마다 사용자와 맞는지 판정하고, 판정마다 원문 문장을 그대로 인용한다.

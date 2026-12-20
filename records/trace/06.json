@@ -1,0 +1,13 @@
+{
+ "event": {
+  "type": "user_reply",
+  "today": "2026-12-16",
+  "posting_id": "p05",
+  "reply": "decline"
+ },
+ "steps": [],
+ "final": {
+  "verdict": "silent",
+  "reason": "거절 기록 — 이 기관 뒤 소식은 침묵"
+ }
+}

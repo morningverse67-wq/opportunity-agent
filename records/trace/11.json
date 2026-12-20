@@ -1,0 +1,17 @@
+{
+ "event": {
+  "type": "new_posting",
+  "today": "2026-12-16",
+  "posting_id": "p09"
+ },
+ "steps": [
+  {
+   "gate": "hold",
+   "reason": "남은 날 1일 미만 — 준비 못 맞춤"
+  }
+ ],
+ "final": {
+  "verdict": "hold",
+  "reason": "남은 날 1일 미만 — 준비 못 맞춤"
+ }
+}

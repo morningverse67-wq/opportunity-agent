@@ -1,0 +1,18 @@
+{
+ "event": {
+  "type": "status_change",
+  "today": "2026-12-16",
+  "posting_id": "p01",
+  "상태": "서류 합격"
+ },
+ "steps": [
+  {
+   "gate": "speak_status",
+   "reason": "낸 곳 상태 변경"
+  }
+ ],
+ "final": {
+  "verdict": "speak",
+  "reason": "낸 곳 상태 변경"
+ }
+}

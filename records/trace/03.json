@@ -1,0 +1,17 @@
+{
+ "event": {
+  "type": "new_posting",
+  "today": "2026-12-16",
+  "posting_id": "p03"
+ },
+ "steps": [
+  {
+   "gate": "silent",
+   "reason": "같은 공고(기관 · 제목 · 마감 같음)가 다른 곳에 다시 올라옴"
+  }
+ ],
+ "final": {
+  "verdict": "silent",
+  "reason": "같은 공고(기관 · 제목 · 마감 같음)가 다른 곳에 다시 올라옴"
+ }
+}

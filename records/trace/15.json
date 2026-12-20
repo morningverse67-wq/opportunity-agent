@@ -1,0 +1,13 @@
+{
+ "event": {
+  "type": "user_reply",
+  "today": "2026-12-16",
+  "posting_id": "p01",
+  "reply": "approve"
+ },
+ "steps": [],
+ "final": {
+  "verdict": "act",
+  "reason": "사용자 '예' 뒤 신청 실행"
+ }
+}

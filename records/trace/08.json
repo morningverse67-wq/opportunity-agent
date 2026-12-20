@@ -1,0 +1,33 @@
+{
+ "event": {
+  "type": "new_posting",
+  "today": "2026-12-16",
+  "posting_id": "p07"
+ },
+ "steps": [
+  {
+   "gate": "judge",
+   "reason": "새 글"
+  },
+  {
+   "tools": [
+    "read_posting",
+    "read_profile",
+    "decide"
+   ],
+   "verdict": "speak",
+   "checks": [
+    {
+     "조건": "경력_최대년",
+     "원문": "경력 5년 이하 개발자를 위한 오픈소스 기여 멘토링입니다.",
+     "판정": "맞음"
+    }
+   ],
+   "reason": "사용자 경력이 2년으로 경력 5년 이하 조건에 부합합니다. 돈이 들거나 전일제라는 언급이 없어 안전합니다."
+  }
+ ],
+ "final": {
+  "verdict": "speak",
+  "reason": "사용자 경력이 2년으로 경력 5년 이하 조건에 부합합니다. 돈이 들거나 전일제라는 언급이 없어 안전합니다."
+ }
+}

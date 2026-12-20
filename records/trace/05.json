@@ -1,0 +1,33 @@
+{
+ "event": {
+  "type": "new_posting",
+  "today": "2026-12-16",
+  "posting_id": "p05"
+ },
+ "steps": [
+  {
+   "gate": "judge",
+   "reason": "새 글"
+  },
+  {
+   "tools": [
+    "read_posting",
+    "read_profile",
+    "decide"
+   ],
+   "verdict": "speak",
+   "checks": [
+    {
+     "조건": "누구나 참가 가능",
+     "원문": "누구나 참가할 수 있는 온라인 해커톤입니다.",
+     "판정": "맞음"
+    }
+   ],
+   "reason": "자격 조건이 제한 없이 누구나 참가 가능하여 사용자 조건과 일치합니다."
+  }
+ ],
+ "final": {
+  "verdict": "speak",
+  "reason": "자격 조건이 제한 없이 누구나 참가 가능하여 사용자 조건과 일치합니다."
+ }
+}

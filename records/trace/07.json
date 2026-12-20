@@ -1,0 +1,17 @@
+{
+ "event": {
+  "type": "new_posting",
+  "today": "2026-12-16",
+  "posting_id": "p06"
+ },
+ "steps": [
+  {
+   "gate": "silent",
+   "reason": "사용자가 '안 감'이라 한 곳(라온커뮤니티)"
+  }
+ ],
+ "final": {
+  "verdict": "silent",
+  "reason": "사용자가 '안 감'이라 한 곳(라온커뮤니티)"
+ }
+}

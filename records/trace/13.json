@@ -1,0 +1,33 @@
+{
+ "event": {
+  "type": "new_posting",
+  "today": "2026-12-16",
+  "posting_id": "p11"
+ },
+ "steps": [
+  {
+   "gate": "judge",
+   "reason": "새 글"
+  },
+  {
+   "tools": [
+    "read_posting",
+    "read_profile",
+    "decide"
+   ],
+   "verdict": "speak",
+   "checks": [
+    {
+     "판정": "확인 필요",
+     "원문": "지원 자격은 따로 적혀 있지 않습니다.",
+     "조건": "지원 자격"
+    }
+   ],
+   "reason": "지원 자격이 따로 적혀 있지 않아 확인이 필요하나, 전일제나 비용 조건에 대한 제한이 없어 안내합니다."
+  }
+ ],
+ "final": {
+  "verdict": "speak",
+  "reason": "지원 자격이 따로 적혀 있지 않아 확인이 필요하나, 전일제나 비용 조건에 대한 제한이 없어 안내합니다."
+ }
+}

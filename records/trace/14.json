@@ -1,0 +1,17 @@
+{
+ "event": {
+  "type": "new_posting",
+  "today": "2026-12-16",
+  "posting_id": "p01"
+ },
+ "steps": [
+  {
+   "gate": "silent",
+   "reason": "이미 본 글"
+  }
+ ],
+ "final": {
+  "verdict": "silent",
+  "reason": "이미 본 글"
+ }
+}

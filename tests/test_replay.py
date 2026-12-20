@@ -9,6 +9,9 @@ def test_replay_flow(tmp_path):
     assert res == exp
     assert (tmp_path / "sent" / "p01.txt").exists()          # 승인 뒤에만 보냄
     assert not (tmp_path / "sent" / "p02.txt").exists()      # 알리지 않은 공고는 승인해도 안 보냄
+    sent = (tmp_path / "sent" / "p01.txt").read_text(encoding="utf-8")
+    assert "주니어 백엔드 캠프" in sent and "경력 2년" in sent and "졸업" not in sent   # 공고가 물은 것만 초안에
+    assert "2026-12-26까지" in (tmp_path / "pack" / "p01.md").read_text(encoding="utf-8")   # 마감(12-28) 이틀 앞
     assert "정정" in (tmp_path / "pack" / "p07.md").read_text(encoding="utf-8")
     t = json.loads((tmp_path / "trace" / "02.json").read_text(encoding="utf-8"))
     assert t["steps"][1]["tools"] == ["read_posting", "read_profile", "decide"]   # 읽기 도구로 원문을 본 뒤 판정

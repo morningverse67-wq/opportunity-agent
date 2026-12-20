@@ -1,6 +1,6 @@
 # opportunity-agent — 자격 먼저 보는 기회 비서
 
-새 공고 · 대회 · 교육 소식이 들어오면, 내 조건표와 지난 기록에 비춰 **자격이 맞고 새로운 것일 때만** 「지원 준비 묶음」을 만들고, 나머지는 까닭만 남기고 조용히 있는 개인 에이전트입니다. (2026 LangChain Personal Agent Hackathon 출품작 · 작업 중)
+새 공고 · 대회 · 교육 소식이 들어오면, 내 조건표와 지난 기록에 비춰 **자격이 맞고 새로운 것일 때만** 「지원 준비 묶음」을 만들고, 나머지는 까닭만 남기고 조용히 있는 개인 에이전트입니다. (2026 LangChain Personal Agent Hackathon 출품작)
 
 ## 돌려 보기
 
@@ -11,6 +11,8 @@ OPP_MODEL=fake .venv/bin/python -m opp.run --check   # 키 없이: 가짜 모델
 .venv/bin/pip install langchain-google-genai && cp .env.example .env   # 키가 있어야: .env에 GOOGLE_API_KEY 적기
 .venv/bin/python -m opp.run --check --out out-real  # 실제 모델로 같은 20건 → out-real/report.md(틀린 판단 · 실행 기록 5건)
 ```
+
+처음 보는 시험지 둘은 `--check` 앞에 `--holdout` 또는 `--holdout2`를 붙입니다. 이 둘은 조건이 문장으로만 적혀 있어 실제 모델로 돌려야 합니다(가짜 모델은 조건표 칸만 읽음). 실제 모델로 돌린 스무 건 기록은 `records/`에 있습니다(점수 `records/report.md` · 이벤트마다 `records/trace/`).
 
 | 갈래 | 무엇이 도나 | 필요한 것 |
 |---|---|---|

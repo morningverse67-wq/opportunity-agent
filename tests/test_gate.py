@@ -1,5 +1,5 @@
 from datetime import date
-from opp.gate import gate
+from opp.gate import gate, key
 from opp.model import rule_decide
 import json
 
@@ -48,3 +48,14 @@ def test_no_condition_posting_speaks_with_empty_checks():
     prof = json.dumps({"졸업": "2024-02", "경력년": 2, "미취업": True, "선호": {"전일제_괜찮음": False, "유료_괜찮음": False}})
     d = rule_decide("조건 없음", prof)
     assert d["verdict"] == "speak" and d["checks"] == []
+
+
+def test_repost_tag_is_same_posting():
+    seen = {key(M)}
+    assert gate({"type": "new_posting", "posting_id": "y"}, {**M, "제목": "[재공지] 나"}, S(keys=seen), T)[0] == "silent"
+    assert gate({"type": "new_posting", "posting_id": "z"}, {**M, "제목": "(재공고) 나"}, S(keys=seen), T)[0] == "silent"
+
+
+def test_deadline_extension_is_new_posting():
+    seen = {key(M)}
+    assert gate({"type": "new_posting", "posting_id": "y"}, {**M, "제목": "[마감 연장] 나", "마감": "2027-01-10"}, S(keys=seen), T)[0] == "judge"

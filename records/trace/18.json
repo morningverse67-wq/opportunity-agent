@@ -1,0 +1,18 @@
+{
+ "event": {
+  "type": "status_change",
+  "today": "2026-12-16",
+  "posting_id": "p11",
+  "상태": "모집 마감"
+ },
+ "steps": [
+  {
+   "gate": "silent",
+   "reason": "낸 곳 아님"
+  }
+ ],
+ "final": {
+  "verdict": "silent",
+  "reason": "낸 곳 아님"
+ }
+}

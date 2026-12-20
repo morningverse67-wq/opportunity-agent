@@ -2,8 +2,14 @@
 from datetime import date
 
 
+import re
+
+# 제목 앞 꼬리표([재공지] · [재게시] · [마감 연장] · (재공고) 등)는 제목이 아님 — 떼고 견줌. 마감이 바뀌면 마감 칸이 달라 다른 공고.
+_TAG = re.compile(r"^(\s*(\[[^\]]*\]|\([^)]*\)))+\s*")
+
+
 def key(p):
-    return (p["기관"], p["제목"], p["마감"])
+    return (p["기관"], _TAG.sub("", p["제목"]), p["마감"])
 
 
 def gate(ev, posting, state, today):
