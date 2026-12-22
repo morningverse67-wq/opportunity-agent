@@ -1,6 +1,7 @@
 """Deep Agents 판단 — 원문 · 조건표를 읽기 도구로 확인하고 decide 하나로 말함/침묵을 정한다."""
 import json
 from pathlib import Path
+from langchain_core.tools import tool
 from deepagents import create_deep_agent, HarnessProfile, register_harness_profile
 from .model import get_model
 
@@ -28,6 +29,7 @@ def build(profile_path):
         """사용자 조건표와 선호를 읽는다."""
         return Path(profile_path).read_text(encoding="utf-8")
 
+    @tool(return_direct=True)  # 판정을 기록하면 끝 — 뒤에 모델을 한 번 더 부르지 않음(트레이스에서 찾은 낭비)
     def decide(verdict: str, checks: list[dict], reason: str) -> str:
         """판정을 기록한다. verdict는 speak 또는 silent.
         checks의 항목마다 키는 정확히 셋: "조건"(이름), "판정"("맞음" | "안 맞음" | "확인 필요"), "원문"(공고 문장 그대로)."""
